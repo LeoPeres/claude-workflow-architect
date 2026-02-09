@@ -4,20 +4,26 @@
 $ErrorActionPreference = "Stop"
 
 $CommandsDir = "$env:USERPROFILE\.claude\commands"
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-# Check if workflow.md exists locally (cloned repo) or needs download
-$LocalSource = Join-Path $ScriptDir "commands\workflow.md"
+# Detect if running from local clone or remote (irm | iex)
+$LocalSource = $null
+if ($MyInvocation.MyCommand.Path) {
+    $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+    $Candidate = Join-Path $ScriptDir "commands\workflow.md"
+    if (Test-Path $Candidate) {
+        $LocalSource = $Candidate
+    }
+}
 
-if (Test-Path $LocalSource) {
+if ($LocalSource) {
     $Source = $LocalSource
+    Write-Host "Installing from local clone..."
 } else {
     # Download from GitHub
-    $TempFile = Join-Path $env:TEMP "workflow.md"
+    $Source = Join-Path $env:TEMP "workflow.md"
     Write-Host "Downloading workflow.md..."
     Invoke-WebRequest -Uri "https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/commands/workflow.md" `
-        -OutFile $TempFile
-    $Source = $TempFile
+        -OutFile $Source -UseBasicParsing
 }
 
 # Create directory and copy

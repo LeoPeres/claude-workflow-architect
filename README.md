@@ -55,7 +55,7 @@ curl -sL https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/ma
 **PowerShell one-liner:**
 
 ```powershell
-irm https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/install.ps1 -OutFile $env:TEMP\install-wfa.ps1; & $env:TEMP\install-wfa.ps1
 ```
 
 **Clone & install:**
