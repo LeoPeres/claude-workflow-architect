@@ -16,23 +16,25 @@ Each generated workflow produces:
 ```
 .claude/
   commands/
-    [workflow].md          ← orchestrator (slash command)
+    [workflow].md          <- orchestrator (slash command)
   agents/
     [workflow]/
-      agent-1.md           ← independent specialist agent
-      agent-2.md           ← independent specialist agent
-      agent-N.md           ← independent specialist agent
+      agent-1.md           <- independent specialist agent
+      agent-2.md           <- independent specialist agent
+      agent-N.md           <- independent specialist agent
 ```
 
 ## Install
 
-### One-liner (curl)
+### macOS / Linux
+
+**One-liner:**
 
 ```bash
 curl -sL https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/install.sh | bash
 ```
 
-### Clone & install
+**Clone & install:**
 
 ```bash
 git clone https://github.com/LeoPeres/claude-workflow-architect.git
@@ -40,12 +42,43 @@ cd claude-workflow-architect
 bash install.sh
 ```
 
-### Manual
+**Manual:**
 
 ```bash
 mkdir -p ~/.claude/commands
 curl -sL https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/commands/workflow.md \
   -o ~/.claude/commands/workflow.md
+```
+
+### Windows
+
+**PowerShell one-liner:**
+
+```powershell
+irm https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/install.ps1 | iex
+```
+
+**Clone & install:**
+
+```powershell
+git clone https://github.com/LeoPeres/claude-workflow-architect.git
+cd claude-workflow-architect
+.\install.ps1
+```
+
+**Manual (PowerShell):**
+
+```powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\commands"
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/commands/workflow.md" `
+  -OutFile "$env:USERPROFILE\.claude\commands\workflow.md"
+```
+
+**Manual (CMD):**
+
+```cmd
+mkdir %USERPROFILE%\.claude\commands
+curl -sL https://raw.githubusercontent.com/LeoPeres/claude-workflow-architect/main/commands/workflow.md -o %USERPROFILE%\.claude\commands\workflow.md
 ```
 
 ## Usage
@@ -104,12 +137,20 @@ The Workflow Architect is a **meta-agent** — it doesn't run checks itself. Ins
 ## Requirements
 
 - [Claude Code](https://claude.ai/code) CLI
-- `tmux` (optional, but recommended for split-pane agent visibility)
+- `tmux` (optional, recommended for split-pane agent visibility — macOS/Linux only)
 
 ## Uninstall
 
+**macOS / Linux:**
+
 ```bash
 rm ~/.claude/commands/workflow.md
+```
+
+**Windows (PowerShell):**
+
+```powershell
+Remove-Item "$env:USERPROFILE\.claude\commands\workflow.md"
 ```
 
 ## License
