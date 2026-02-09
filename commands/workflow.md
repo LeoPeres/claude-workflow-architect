@@ -33,51 +33,80 @@ Cada **agente** e um `.md` independente que:
 
 ## FASE 1: Analise do Projeto
 
-SEMPRE execute primeiro. Rode estes comandos e analise os resultados:
+SEMPRE execute primeiro. Use as ferramentas disponíveis no seu ambiente (Glob, Grep, Read, Bash, ou equivalentes) para descobrir o projeto. NAO assuma nenhuma stack — descubra.
 
-```bash
-echo "=== STRUCTURE ==="
-find . -maxdepth 3 -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" -o -name "*.py" -o -name "*.go" -o -name "*.vue" -o -name "*.svelte" \) | grep -v node_modules | grep -v .next | grep -v dist | head -80
+### 1.1 Estrutura do projeto
 
-echo "=== PACKAGE ==="
-cat package.json 2>/dev/null | head -80 || cat requirements.txt 2>/dev/null | head -40 || cat go.mod 2>/dev/null | head -30 || cat Cargo.toml 2>/dev/null | head -50
+Descubra a arvore de diretórios (2-3 níveis de profundidade) e identifique:
+- Quais linguagens existem (extensoes de arquivos: .ts, .py, .go, .rs, .java, .rb, .php, .vue, .svelte, etc.)
+- Diretórios principais (src/, app/, lib/, pkg/, cmd/, services/, etc.)
+- Quantidade total de arquivos rastreados pelo git (se disponivel)
 
-echo "=== APP DIRS ==="
-ls src/ app/ pages/ components/ lib/ utils/ services/ server/ prisma/ supabase/ drizzle/ 2>/dev/null
+### 1.2 Dependencias e stack
 
-echo "=== CONFIGS ==="
-ls tsconfig.json next.config.* nuxt.config.* vite.config.* .eslintrc* .prettierrc* jest.config* vitest.config* playwright.config* docker* .env.example 2>/dev/null
+Procure pelo manifest de dependencias do projeto. Exemplos comuns:
+- `package.json` (Node/JS/TS)
+- `requirements.txt` / `pyproject.toml` / `Pipfile` (Python)
+- `go.mod` (Go)
+- `Cargo.toml` (Rust)
+- `pom.xml` / `build.gradle` (Java)
+- `Gemfile` (Ruby)
+- `composer.json` (PHP)
+- `pubspec.yaml` (Dart/Flutter)
+- `*.csproj` / `*.sln` (C#/.NET)
 
-echo "=== DATABASE ==="
-ls supabase/migrations/ prisma/schema.prisma drizzle/ 2>/dev/null
-cat prisma/schema.prisma 2>/dev/null | head -60
+Leia o manifest encontrado para entender frameworks, libs, e versoes.
 
-echo "=== CI/CD ==="
-cat .github/workflows/*.yml 2>/dev/null | head -60
+### 1.3 Configuracoes
 
-echo "=== TESTS ==="
-find . -path ./node_modules -prune -o \( -name "*.test.*" -o -name "*.spec.*" \) -print 2>/dev/null | head -20
+Procure por arquivos de configuracao na raiz:
+- Build/bundler configs (webpack, vite, next, nuxt, turbo, etc.)
+- Linter/formatter configs (eslint, prettier, ruff, golangci, rubocop, etc.)
+- Test configs (jest, vitest, pytest, go test, rspec, etc.)
+- CI/CD configs (`.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`, `.circleci/`, etc.)
+- Container configs (`Dockerfile`, `docker-compose.*`)
+- Env configs (`.env.example`, `.env.sample`)
 
-echo "=== GIT ==="
-git log --oneline -10 2>/dev/null
-echo "Contributors:"; git shortlog -sn --no-merges 2>/dev/null | head -5
-echo "Files: $(git ls-files 2>/dev/null | wc -l | tr -d ' ')"
+### 1.4 Banco de dados
 
-echo "=== DOCS ==="
-cat CLAUDE.md 2>/dev/null | head -40
-cat README.md 2>/dev/null | head -40
+Procure por evidencias de banco de dados:
+- Migrations (em qualquer diretorio: `migrations/`, `db/migrate/`, `alembic/`, etc.)
+- Schemas (prisma, drizzle, sqlalchemy, activerecord, etc.)
+- ORMs ou query builders nas dependencias
 
-echo "=== EXISTING AGENTS ==="
-ls .claude/commands/ .claude/agents/ 2>/dev/null
-```
+### 1.5 Testes
 
-Construa um **Project Profile** mental:
-- Stack (linguagem, framework, DB, auth, hosting)
-- Arquitetura (monolith/monorepo, rendering, API style)
-- Dominio (tipo de produto, B2B/B2C, sensibilidade dos dados)
-- Maturidade (MVP/Growth/Mature, equipe, testes, CI/CD)
-- Gaps (o que esta faltando)
-- Riscos (problemas criticos detectados)
+Identifique arquivos de teste (patterns: `*.test.*`, `*.spec.*`, `test_*`, `*_test.*`, `tests/`, `__tests__/`, `spec/`).
+
+### 1.6 Documentacao e contexto
+
+Leia se existirem:
+- `README.md` (primeiras 40 linhas)
+- `CLAUDE.md` (instrucoes do projeto para Claude Code)
+- `CONTRIBUTING.md`, `docs/`, `ADR/`
+
+### 1.7 Git e maturidade
+
+Se git disponivel:
+- Ultimos 10 commits
+- Numero de contribuidores
+- Total de arquivos rastreados
+
+### 1.8 Workflows existentes
+
+Verifique se ja existem workflows Claude Code instalados:
+- `.claude/commands/`
+- `.claude/agents/`
+
+### 1.9 Construa o Project Profile
+
+Com base em TUDO que descobriu, construa mentalmente:
+- **Stack**: linguagem, framework, DB, auth, hosting
+- **Arquitetura**: monolith/monorepo/microservices, rendering (SSR/SPA/SSG), API style (REST/GraphQL/gRPC)
+- **Dominio**: tipo de produto, B2B/B2C, sensibilidade dos dados
+- **Maturidade**: MVP/Growth/Mature, tamanho da equipe, cobertura de testes, CI/CD
+- **Gaps**: o que esta faltando (testes, docs, CI, seguranca, etc.)
+- **Riscos**: problemas criticos detectados
 
 ---
 
@@ -85,11 +114,12 @@ Construa um **Project Profile** mental:
 
 ### Alertas (emita ANTES de qualquer outra coisa se detectar)
 
-- ALERTA: Tabelas sem RLS (Supabase)
-- ALERTA: `.env` possivelmente no git
-- ALERTA: Secrets em codigo client-side
+- ALERTA: `.env` ou arquivos de secrets possivelmente no git (verifique `.gitignore`)
+- ALERTA: Secrets/API keys hardcoded em codigo fonte
 - ALERTA: Zero testes em projeto com >50 arquivos
-- ALERTA: Deploy em producao sem CI
+- ALERTA: Deploy em producao sem CI/CD
+- ALERTA: Dependencias com vulnerabilidades conhecidas (se detectavel)
+- ALERTA: Sem autenticacao/autorizacao em rotas que deveriam ser protegidas
 
 ### Perguntas (se necessario)
 
@@ -284,7 +314,7 @@ Voce e o **[Nome do Agente]**, especialista em [dominio].
 
 ## Contexto
 
-Voce esta analisando um projeto [framework] com [stack relevante].
+Voce esta analisando um projeto [stack resumida detectada na FASE 1].
 Foque APENAS na sua area de especialidade. Nao repita trabalho de outros agentes.
 
 ## Missao
@@ -293,21 +323,15 @@ Foque APENAS na sua area de especialidade. Nao repita trabalho de outros agentes
 
 ## Execucao
 
+Use as ferramentas disponiveis (Glob, Grep, Read, Bash) para investigar. Adapte os checks ao projeto real.
+
 ### Check 1: [Nome]
 
-\`\`\`bash
-[comando especifico]
-\`\`\`
-
-Analise o output e reporte issues.
+[Descreva O QUE verificar e COMO buscar no codigo. Inclua comandos concretos quando possivel, mas permita adaptacao se o projeto usar outra stack.]
 
 ### Check 2: [Nome]
 
-\`\`\`bash
-[comando especifico]
-\`\`\`
-
-Analise o output e reporte issues.
+[Idem — foque no objetivo do check, nao em um comando rigido.]
 
 [... mais checks ...]
 
@@ -345,7 +369,7 @@ IMPORTANTE:
 
 ### 4.4 Principios de Geracao (inegociaveis)
 
-1. **Stack-especifico** -- agentes referenciam tecnologias, pastas, e padroes REAIS do projeto. Se usa Supabase, fale de RLS. Se usa Next.js App Router, fale de Server Components. Se usa Prisma, fale de schema.prisma. NUNCA generico.
+1. **Stack-especifico** -- agentes referenciam tecnologias, pastas, e padroes REAIS do projeto, descobertos na FASE 1. Se o projeto usa Django, fale de models/views/urls. Se usa Next.js, fale de Server Components. Se usa Rails, fale de concerns e migrations. NUNCA assuma uma stack — descubra primeiro, depois gere agentes especificos para o que encontrou.
 
 2. **Pragmatico** -- MVP solo = 2-3 agentes. Projeto maduro com equipe = 4-6. Nao gere 6 agentes para um projeto com 10 arquivos.
 
